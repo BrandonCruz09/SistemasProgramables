@@ -6,9 +6,14 @@ using ElectronicLoanSystem.Dto;
 using ElectronicLoanSystem.Exceptions;
 using ElectronicLoanSystem.Mapping;
 using ElectronicLoanSystem.Models;
+using FaceAiSharp;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Pgvector;
+using Pgvector.EntityFrameworkCore;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.PixelFormats;
 
 namespace ElectronicLoanSystem.Services;
 
@@ -18,16 +23,22 @@ public class AuthService : IAuthService
     private readonly AppDbContext _context;
     private readonly UserManager<User> _userManager;
     private readonly IConfiguration _config;
+    private readonly IFaceDetector _faceDetector;
+    private readonly IFaceEmbeddingsGenerator _embeddingsGenerator;
 
     public AuthService(
         UserManager<User> userManager,
         AppDbContext context, 
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IFaceDetector faceDetector,
+        IFaceEmbeddingsGenerator embeddingsGenerator
+        )
     {
         _context = context;
         _userManager = userManager;
         _config = configuration;
-
+        _faceDetector = faceDetector;
+        _embeddingsGenerator = embeddingsGenerator;
     }
 
     public async Task<LoginResponseDto> Login(string email, string password)
@@ -79,9 +90,84 @@ public class AuthService : IAuthService
         };
     }
 
+    public async Task<LoginResponseDto> LoginFaceId(IFormFile file)
+    {
+        var embedding = await ExtractFaceEmbeddingAsync(file, "Rostro no detectado");
+        return await AuthenticateFaceEmbeddingAsync(embedding);
+    }
+
+    public async Task<LoginResponseDto> LoginFaceIdRaw(byte[] rawPixels, int width, int height)
+    {
+        if (width <= 0 || height <= 0 || rawPixels.Length != width * height)
+        {
+            throw new ApiBadRequestException("Tamaño de imagen raw inválido");
+        }
+
+        using var grayImage = Image.LoadPixelData<L8>(rawPixels, width, height);
+        using var image = grayImage.CloneAs<Rgb24>();
+        var embedding = ExtractFaceEmbeddingFromImage(image, "Rostro no detectado");
+        return await AuthenticateFaceEmbeddingAsync(embedding);
+    }
+
+    private async Task<LoginResponseDto> AuthenticateFaceEmbeddingAsync(float[] embedding)
+    {
+        var match = await FindMatchingUserAsync(embedding, 0.45f);
+
+        var roles = await _userManager.GetRolesAsync(match);
+
+        if (!roles.Any())
+        {
+            throw new ApiNotFoundException("La cuenta no tiene roles");
+        }
+
+        var token = GenerateToken(match, roles.First());
+
+        return new LoginResponseDto
+        {
+            User = match.ToResponseDto(),
+            Token = token,
+            Role = roles.First()
+        };
+    }
+
     public Task Logout()
     {
         throw new NotImplementedException();
+    }
+
+    public async Task CreateEmbedding(IFormFile file)
+    {
+        var embedding = await ExtractFaceEmbeddingAsync(file, "No hay rostros");
+
+        var user = await FindUserByEmail("23240405@leon.tecnm.mx");
+        user.FaceEmbedding = new Vector(embedding);
+
+        await _context.SaveChangesAsync();
+    }
+
+    private async Task<float[]> ExtractFaceEmbeddingAsync(IFormFile file, string notDetectedMessage)
+    {
+        using var image = await Image.LoadAsync<Rgb24>(file.OpenReadStream());
+        return ExtractFaceEmbeddingFromImage(image, notDetectedMessage);
+    }
+
+    private float[] ExtractFaceEmbeddingFromImage(Image<Rgb24> image, string notDetectedMessage)
+    {
+        var faces = _faceDetector.DetectFaces(image);
+
+        if (!faces.Any())
+        {
+            throw new ApiNotFoundException(notDetectedMessage);
+        }
+
+        var face = faces.OrderByDescending(f => f.Confidence).First();
+        if (face.Landmarks is null)
+        {
+            throw new ApiNotFoundException(notDetectedMessage);
+        }
+
+        _embeddingsGenerator.AlignFaceUsingLandmarks(image, face.Landmarks);
+        return _embeddingsGenerator.GenerateEmbedding(image);
     }
 
     public async Task<VerifyResponseDto> Verify(ClaimsPrincipal user)
@@ -107,6 +193,31 @@ public class AuthService : IAuthService
             User = foundUser.ToResponseDto(),
             Role = role
         };
+    }
+
+    private async Task<User> FindMatchingUserAsync(float[] embedding, float threshold)
+    {
+        var maxDistance = 1f - threshold;
+        var vector = new Vector(embedding);
+        
+        var user = await _context.Users
+            .Where(u => u.FaceEmbedding != null)
+            .Select(u => new
+            {
+                User = u,
+                Distance = u.FaceEmbedding!.CosineDistance(vector)
+            })
+            .Where(u => u.Distance <= maxDistance)
+            .OrderBy(u => u.Distance)
+            .Select(u => u.User)
+            .FirstOrDefaultAsync();
+
+        if (user is null)
+        {
+            throw new ApiNotFoundException($"Ningún rostro coincide con similitud ≥ {threshold:P0}");
+        }
+
+        return user;
     }
 
     private string GenerateToken(User user, string role)

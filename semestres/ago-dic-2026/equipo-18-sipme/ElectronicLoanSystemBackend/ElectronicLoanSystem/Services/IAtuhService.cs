@@ -9,6 +9,9 @@ public interface IAuthService
 {
     Task<LoginResponseDto> Login(string email, string password);
     Task<LoginResponseDto> LoginEsp(string controlNumber, string nip);
+    Task<LoginResponseDto> LoginFaceId(IFormFile file);
+    Task<LoginResponseDto> LoginFaceIdRaw(byte[] rawPixels, int width, int height);
+    Task CreateEmbedding(IFormFile file);
     Task Logout();
     Task<VerifyResponseDto> Verify(ClaimsPrincipal user);
 }

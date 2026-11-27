@@ -4,11 +4,14 @@ import time
 from network_manager import NetworkManager
 from mqtt_manager import MQQTTManager
 from camera_manager import CamaraManager
+from auth_service import AuthService
 from qr_service import QrService
 import constants
 
 
 class App:
+    TOPIC_REQUEST = b"/auth/faceid"
+    TOPIC_RESPONSE = b"/auth/faceid/response"
     TOPIC_QR_REQUEST = b"/loans/qr"
     TOPIC_QR_RESPONSE = b"/loans/qr/response"
     QR_START_DELAY_MS = 3000
@@ -17,14 +20,17 @@ class App:
     def __init__(self) -> None:
         self._network = NetworkManager("Alex", "123456789")
         self._camera = CamaraManager()
+        self._auth_service = AuthService()
         self._qr_service = QrService()
         self._mqtt = None
+        self._pending_face_login = False
         self._pending_qr_scan = False
         self._expected_material_uid = None
 
     def _init_mqtt(self):
         self._mqtt = MQQTTManager("esp-cam", constants.mqtt_broker, self._network)
         self._mqtt.connect()
+        self._mqtt.suscribe(self.TOPIC_REQUEST, self._mqtt_handler)
         self._mqtt.suscribe(self.TOPIC_QR_REQUEST, self._qr_mqtt_handler)
 
     def _init_components(self):
@@ -90,6 +96,19 @@ class App:
         finally:
             self._camera.deinit_cam()
 
+    def _process_face_frame(self, img_bytes):
+        success, payload = self._auth_service.login_face_raw(img_bytes)
+        if success and payload:
+            print("FaceID OK, publicando respuesta MQTT")
+            self._mqtt.publish(self.TOPIC_RESPONSE, payload)
+            self._pending_face_login = False
+            return True
+        return False
+
+    def _auth_face_id(self):
+        print("Iniciando camara FaceID...")
+        self._run_camera_loop(lambda: self._pending_face_login, self._process_face_frame)
+
     def _process_qr_frame(self, img_bytes):
         success, qr_text = self._qr_service.read_qr_raw(img_bytes)
         if not success or not qr_text:
@@ -118,6 +137,15 @@ class App:
             frame_delay_ms=self.QR_FRAME_DELAY_MS,
         )
 
+    def _mqtt_handler(self, message):
+        print(message)
+        if message == b"/login":
+            self._pending_qr_scan = False
+            self._expected_material_uid = None
+            self._pending_face_login = True
+        elif message == b"/cancel":
+            self._pending_face_login = False
+
     def _qr_mqtt_handler(self, message):
         print("QR MQTT:", message)
         if message == b"/cancel":
@@ -126,6 +154,7 @@ class App:
             return
 
         if message == b"/scan":
+            self._pending_face_login = False
             self._expected_material_uid = None
             self._pending_qr_scan = True
             return
@@ -146,6 +175,7 @@ class App:
         elif action == "scan" or "materialUid" in data:
             uid = data.get("materialUid")
             self._expected_material_uid = str(uid) if uid is not None else None
+            self._pending_face_login = False
             self._pending_qr_scan = True
 
     def start(self):
@@ -153,6 +183,8 @@ class App:
 
         while True:
             self._mqtt.check_msg()
-            if self._pending_qr_scan:
+            if self._pending_face_login:
+                self._auth_face_id()
+            elif self._pending_qr_scan:
                 self._scan_material_qr()
             time.sleep_ms(50)

@@ -32,7 +32,37 @@ public class AuthController: ControllerBase
     {
         var auth = await _service.LoginEsp(loginEspRequestDto.ControlNumber, loginEspRequestDto.Nip);
         return Ok(auth);
-    } 
+    }
+
+    [HttpPost("login/face")]
+    public async Task<ActionResult<LoginResponseDto>> LoginFaceId(
+            IFormFile file
+        )
+    {
+        return await _service.LoginFaceId(file);
+    }
+
+    [HttpPost("login/face/esp")]
+    public async Task<ActionResult<LoginResponseDto>> LoginFaceIdEsp(
+        [FromQuery] int width = 320,
+        [FromQuery] int height = 240
+    )
+    {
+        using var ms = new MemoryStream();
+        await Request.Body.CopyToAsync(ms);
+        return Ok(await _service.LoginFaceIdRaw(ms.ToArray(), width, height));
+    }
+
+    //[Authorize]
+    [HttpPost("embedding")]
+    public async Task<ActionResult> CreateEmbedding(
+        IFormFile file
+    )
+    {
+        await _service.CreateEmbedding(file);
+
+        return NoContent();
+    }
 
     [Authorize]
     [HttpGet("verify")]
@@ -42,6 +72,4 @@ public class AuthController: ControllerBase
 
         return Ok(verifyResponse);
     }
-
-
 }

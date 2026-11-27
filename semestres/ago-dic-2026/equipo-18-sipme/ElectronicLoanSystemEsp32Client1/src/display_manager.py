@@ -32,7 +32,8 @@ class DisplayManager:
         self._display.fillrect((0, 0), (160, 22), TFT.BLUE)
         self._display.text((8, 7), title[:24], TFT.WHITE, sysfont, 1, False, TFT.BLUE)
 
-        self._display.text((10, 28), label[:24], TFT.BLUE, sysfont, 1, False, TFT.WHITE)
+        self._display.text((10, 28), label[:15], TFT.BLUE, sysfont, 1, False, TFT.WHITE)
+        self._display.text((104, 28), "A:FaceID", TFT.BLUE, sysfont, 1, False, TFT.WHITE)
 
         self._display.rect((10, 40), (140, 24), TFT.BLUE)
         self.update_login_input(value, is_pin)
@@ -190,6 +191,22 @@ class DisplayManager:
     def draw_invalid_card_screen(self):
         self.clean(TFT.RED)
         self._display.text((32, 60), "Tarjeta invalida", TFT.WHITE, sysfont, 1, False, TFT.RED)
+
+    def draw_faceid_screen(self):
+        self.clean(TFT.WHITE)
+        self._display.fillrect((0, 0), (160, 22), TFT.BLUE)
+        self._display.text((8, 7), "LOGIN - FACE ID", TFT.WHITE, sysfont, 1, False, TFT.BLUE)
+        self._display.rect((10, 38), (140, 52), TFT.BLUE)
+        self._display.text((26, 48), "Mira a la camara", TFT.BLUE, sysfont, 1, False, TFT.WHITE)
+        self._display.text((22, 64), "Validando rostro...", TFT.BLUE, sysfont, 1, False, TFT.WHITE)
+        self._display.fillrect((0, 108), (160, 20), TFT.BLUE)
+        self._display.text((8, 114), "D:Login teclado", TFT.WHITE, sysfont, 1, False, TFT.BLUE)
+
+    def show_faceid_success(self, user_name: str = ""):
+        self._display.fillrect((10, 38), (140, 52), TFT.BLUE)
+        self._display.text((24, 48), "FaceID exitoso!", TFT.WHITE, sysfont, 1, False, TFT.BLUE)
+        if user_name:
+            self._display.text((16, 66), user_name[:20], TFT.WHITE, sysfont, 1, False, TFT.BLUE)
 
     def _extract_loan_label(self, loan) -> str:
         if isinstance(loan, dict):

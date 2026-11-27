@@ -34,6 +34,11 @@ class AuthService:
             self._user = response_json["user"]
             self._isAuth = True
 
+    def login_with_faceid_data(self, response_json: dict):
+        self._token = response_json["token"]
+        self._user = response_json["user"]
+        self._isAuth = True
+
     def isAuth(self):
         return self._isAuth
 

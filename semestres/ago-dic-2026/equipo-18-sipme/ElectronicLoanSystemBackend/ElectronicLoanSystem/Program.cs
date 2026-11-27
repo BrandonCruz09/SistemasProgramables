@@ -4,6 +4,7 @@ using ElectronicLoanSystem.Exceptions;
 using ElectronicLoanSystem.Extensions;
 using ElectronicLoanSystem.Models;
 using ElectronicLoanSystem.Services;
+using FaceAiSharp;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,9 +15,20 @@ builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 
+//Face IA Sharp
+builder.Services.AddSingleton<IFaceDetector>(_ =>
+    FaceAiSharpBundleFactory.CreateFaceDetector()
+    );
+builder.Services.AddSingleton<IFaceEmbeddingsGenerator>(_ => 
+    FaceAiSharpBundleFactory.CreateFaceEmbeddingsGenerator()
+    );
+
 //database
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("DefaultConnection"),
+        o => o.UseVector()
+        )
 );
 
 //cors

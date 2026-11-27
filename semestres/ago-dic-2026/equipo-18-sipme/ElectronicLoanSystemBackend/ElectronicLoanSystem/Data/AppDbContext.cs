@@ -11,6 +11,7 @@ public class AppDbContext : IdentityDbContext<User>
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+        builder.HasPostgresExtension("vector");
 
         builder.Entity<Bucket>()
             .HasIndex(bucket => bucket.BucketNumber)

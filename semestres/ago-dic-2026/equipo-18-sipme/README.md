@@ -9,7 +9,7 @@ Sistema para el control y registro de prestamos de material y componentes electr
 - **ElectronicLoanSystemWebClient**: Interfaz web administrativa desarrollada en Angular, Tailwind CSS y DaisyUI.
 - **ElectronicLoanSystemEsp32Client1**: Terminal de interaccion en MicroPython. Integra lector NFC PN532 para credenciales (MIFARE Classic, NTAG y HCE), teclado matricial, pantalla ST7735 y buzzer. Realiza peticiones HTTP al backend y publica eventos via MQTT.
 - **ElectronicLoanSystemEsp32Client2**: Modulo actuador en MicroPython. Se conecta por MQTT para escuchar comandos de apertura o bloqueo de cajones (1 al 4), acciona servomotores para liberar el material y lee sensor de humedad DHT11.
-- **ElectronicLoanSystemEsp32Client3**: Modulo de camara en MicroPython (ESP32-CAM). Se conecta por MQTT para capturar imagenes y enviarlas al backend para lectura de codigos QR de materiales.
+- **ElectronicLoanSystemEsp32Client3**: Modulo de camara en MicroPython (ESP32-CAM). Se conecta por MQTT para capturar imagenes y enviarlas al backend para autenticacion facial (FaceID) y lectura de codigos QR de materiales.
 
 ## Puesta en marcha
 

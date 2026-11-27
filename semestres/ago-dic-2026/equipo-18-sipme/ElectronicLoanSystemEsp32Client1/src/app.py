@@ -10,6 +10,7 @@ from i2c_manager import I2CManager
 from mqtt_manager import MQQTTManager
 from return_loan_state import ReturnLoanState
 from activity_menu_state import ActivityMenuState
+from faceid_state import FaceIdState
 from exceptions import LogoutException
 import asyncio
 import constants
@@ -29,6 +30,7 @@ class App:
     def _init_mqtt(self):
         self._mqtt = MQQTTManager("esp-main", constants.mqtt_broker, self._network)
         self._mqtt.connect()
+        self._mqtt.suscribe(FaceIdState.TOPIC_RESPONSE, self._on_mqtt_response)
         self._mqtt.suscribe(BucketState.TOPIC_QR_RESPONSE, self._on_mqtt_response)
 
     def _on_mqtt_response(self, msg):
@@ -59,6 +61,9 @@ class App:
                     if(self._state == 0):
                         self._keypad.set_logout_enabled(False)
                         await self._login_with_keypad()
+                    elif(self._state == 1):
+                        self._keypad.set_logout_enabled(False)
+                        await self._login_with_faceid()
                     elif(self._state == 2):
                         self._keypad.set_logout_enabled(True)
                         self._select_activity_menu()
@@ -85,7 +90,7 @@ class App:
         print(contro_number, pin)
         self._auth_service.loginWithNumberAndPin(contro_number, pin)
         if self._auth_service.isAuth():
-            self._state = 2
+            self._state = 1
         else:
             self._display.draw_invalid_card_screen()
             self._state = 0
@@ -123,6 +128,13 @@ class App:
         self._active_state = None
         if self._state == 2:
             print(self._auth_service._user)
+
+    async def _login_with_faceid(self):
+        self._display.clean()
+        faceid_state = FaceIdState(self._auth_service, self._display, self._keypad, self._mqtt)
+        self._active_state = faceid_state
+        self._state = await faceid_state.start()
+        self._active_state = None
 
     def _select_activity_menu(self):
         self._display.clean()

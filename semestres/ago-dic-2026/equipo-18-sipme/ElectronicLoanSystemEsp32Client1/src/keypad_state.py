@@ -18,6 +18,8 @@ class KeyPadState:
                 await self._step_two()
             elif self._step == 3:
                 await self._step_doom()
+            elif self._step == 4:
+                return 1
             else:
                 return 2
 
@@ -48,6 +50,9 @@ class KeyPadState:
                         self._controlNumber = ""
                         self._display.update_login_input(self._controlNumber, is_pin=False)
                     self._display.clear_login_error()
+                elif key == "A":
+                    self._step = 4
+                    return
                 elif key == "*":
                     if self._controlNumber:
                         self._controlNumber = self._controlNumber[:-1]
@@ -88,6 +93,9 @@ class KeyPadState:
                 elif key == "D":
                     self._pin = ""
                     self._step = 0
+                    return
+                elif key == "A":
+                    self._step = 4
                     return
                 elif key == "*":
                     if self._pin:
