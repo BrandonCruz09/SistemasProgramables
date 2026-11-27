@@ -15,7 +15,10 @@ public class MaterialService : IMaterialService
 
     public async Task<PagedResponse<Material>> GetAll(int page, int size, string? name = null, bool withoutBucket = false)
     {
-        var query = _context.Materials.AsNoTracking();
+        var query = _context.Materials
+            .AsNoTracking()
+            .Include(m => m.Bucket)
+            .AsQueryable();
 
         if (withoutBucket)
         {
@@ -63,6 +66,7 @@ public class MaterialService : IMaterialService
     public async Task<Material> Get(int id)
     {
         var material = await _context.Materials
+            .Include(m => m.Bucket)
             .FirstOrDefaultAsync(m => m.Id == id);
         
         if (material is null)
@@ -76,6 +80,7 @@ public class MaterialService : IMaterialService
     public async Task Delete(int id)
     {
         var material = await _context.Materials
+            .Include(m => m.Bucket)
             .FirstOrDefaultAsync(m => m.Id == id);
 
         if (material is null)

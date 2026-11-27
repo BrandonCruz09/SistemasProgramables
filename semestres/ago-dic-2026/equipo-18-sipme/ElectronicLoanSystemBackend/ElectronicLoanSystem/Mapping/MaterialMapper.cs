@@ -12,7 +12,6 @@ public static partial class MaterialMapper
     [MapperIgnoreTarget(nameof(Material.Bucket))]
     public static partial Material ToEntity(this MaterialRequestDto dto);
 
-    [MapperIgnoreSource(nameof(Material.BucketId))]
-    [MapperIgnoreSource(nameof(Material.Bucket))]
+    [MapProperty(new[] { nameof(Material.Bucket), nameof(Bucket.BucketNumber) }, new[] { nameof(MaterialResponseDto.BucketNumber) })]
     public static partial MaterialResponseDto ToResponseDto(this Material material);
 }

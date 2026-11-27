@@ -59,7 +59,7 @@ public class LoanController: ControllerBase
     }
 
     [Authorize(Roles = "Admin,Student")]
-    [HttpPatch("{loanId:int}")]
+    [HttpPost("{loanId:int}")]
     public async Task<ActionResult<LoanResponseDto>> EndLoan([Range(1, int.MaxValue)] int loanId)
     {
         var loan = await _service.EndLoan(loanId);

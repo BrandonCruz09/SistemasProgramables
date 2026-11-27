@@ -50,6 +50,15 @@
                             {{material.materialUid}}
                         </div>
                     </div>
+                    <button
+                        type="button"
+                        class="btn btn-square btn-ghost"
+                        title="Ver código QR"
+                        aria-label="ver-qr-material"
+                        (click)="handlerShowQr(material)"
+                    >
+                        <svg lucideQrCode size="22"></svg>
+                    </button>
                     @if (!isStudent()) {
                         <button 
                             type="button" 
@@ -103,6 +112,16 @@
                 [materialEdit]="materialToEdit()"
                 (successAction)="onEditMaterial($event)"
             />
+        </rigth-slide>
+    }
+}
+
+@if (showQrMaterial() && materialToQr()) {
+    @defer (on immediate) {
+        <rigth-slide
+            (closeSlide)="closeQrSlide()"
+        >
+            <material-qr [material]="materialToQr()!" />
         </rigth-slide>
     }
 }

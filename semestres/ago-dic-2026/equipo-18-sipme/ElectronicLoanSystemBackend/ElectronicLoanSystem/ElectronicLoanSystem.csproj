@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
 
     <PropertyGroup>
         <TargetFramework>net11.0</TargetFramework>
@@ -22,6 +22,9 @@
         </PackageReference>
         <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0-rc.1.1" />
         <PackageReference Include="Riok.Mapperly" Version="5.0.0-next.11" />
+        <PackageReference Include="SixLabors.ImageSharp" Version="3.2.0" />
+        <PackageReference Include="ZXing.Net" Version="0.16.11" />
+        <PackageReference Include="ZXing.Net.Bindings.ImageSharp" Version="0.16.16" />
     </ItemGroup>
 
     <ItemGroup>

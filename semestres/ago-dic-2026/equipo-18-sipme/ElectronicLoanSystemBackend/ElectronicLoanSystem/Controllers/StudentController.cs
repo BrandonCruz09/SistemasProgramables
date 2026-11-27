@@ -46,6 +46,8 @@ public class StudentController : ControllerBase
     {
         var student = createStudentRequestDto.Student.ToEntity();
         var user = createStudentRequestDto.User.ToEntity();
+        // El NIP llega en Student y su hash se almacena en User.
+        user.PinHash = createStudentRequestDto.Student.Pin;
         var studentCreated = await _service.Create(user, student, createStudentRequestDto.User.Password);
 
         return CreatedAtAction(nameof(Get), new { id = studentCreated.Id }, studentCreated.ToResponseDto());

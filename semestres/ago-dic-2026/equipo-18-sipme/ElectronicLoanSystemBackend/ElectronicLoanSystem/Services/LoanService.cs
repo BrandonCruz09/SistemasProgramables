@@ -25,6 +25,7 @@ public class LoanService : ILoanService
         var query = _context.Loans
             .AsNoTracking()
             .Include(l => l.Material)
+                .ThenInclude(m => m.Bucket)
             .Include(l => l.User)
             .AsQueryable();
 
@@ -76,6 +77,7 @@ public class LoanService : ILoanService
             .Loans
             .Include(l => l.User)
             .Include(i => i.Material)
+                .ThenInclude(m => m.Bucket)
             .FirstOrDefaultAsync(l => l.Id == id);
 
         if (loan is null)
@@ -138,6 +140,7 @@ public class LoanService : ILoanService
         var loan = await _context.Loans
             .Include(l => l.User)
             .Include(l => l.Material)
+                .ThenInclude(m => m.Bucket)
             .FirstOrDefaultAsync(l => l.Id == loanId);
 
         if (loan is null)

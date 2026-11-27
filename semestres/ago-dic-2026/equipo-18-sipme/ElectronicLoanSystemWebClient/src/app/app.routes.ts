@@ -3,6 +3,11 @@ import { AuthenticatedGuard } from './auth/guards/authenticated.guard';
 
 export const routes: Routes = [
     {
+        path: "",
+        redirectTo: "panel",
+        pathMatch: "full"
+    },
+    {
         path: "login",
         loadChildren: () => import("./auth/auth.routes")
     },

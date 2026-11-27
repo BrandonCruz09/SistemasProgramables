@@ -1,8 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MaterialService } from '../../services/material.service';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { LucidePencil, LucideTrash } from '@lucide/angular';
+import { LucidePencil, LucideQrCode, LucideTrash } from '@lucide/angular';
 import { CreateMaterialForm } from '../../components/create-material-form/material-form';
+import { MaterialQr } from '../../components/material-qr/material-qr';
 import { Material } from '../../interfaces/material.interfaces';
 import { HttpErrorResponse } from '@angular/common/http';
 import { finalize } from 'rxjs';
@@ -15,7 +16,7 @@ import { Roles } from '../../../auth/utils/constants';
 
 @Component({
   selector: 'home-page-materials',
-  imports: [LucidePencil, LucideTrash, RigthSlide, CreateMaterialForm, Pagination],
+  imports: [LucidePencil, LucideQrCode, LucideTrash, RigthSlide, CreateMaterialForm, MaterialQr, Pagination],
   templateUrl: './home-page-materials.html',
 })
 export class HomePageMaterials {
@@ -29,7 +30,9 @@ export class HomePageMaterials {
 
   public showCreateMaterial = signal(false)
   public showEditMaterial = signal(false)
+  public showQrMaterial = signal(false)
   public materialToEdit = signal<Material | null>(null)
+  public materialToQr = signal<Material | null>(null)
   public errorMessage = signal<string | null>(null)
 
   public materialResource = rxResource({
@@ -39,6 +42,16 @@ export class HomePageMaterials {
     }),
     stream: ({params}) => this.materialService.getAll(params)
   })
+
+  public handlerShowQr(material: Material) {
+    this.materialToQr.set(material);
+    this.showQrMaterial.set(true);
+  }
+
+  public closeQrSlide() {
+    this.showQrMaterial.set(false);
+    this.materialToQr.set(null);
+  }
 
   public handlerEdit(material: Material){
     if (this.isStudent()) return;

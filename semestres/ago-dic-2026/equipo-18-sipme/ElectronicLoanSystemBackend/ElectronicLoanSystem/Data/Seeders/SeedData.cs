@@ -12,6 +12,7 @@ public static class SeedData
         )
     {
         await context.Database.EnsureCreatedAsync();
+        var hasher = new PasswordHasher<User>();
         
         var roles = new string[]{ "Admin", "Student" };
         foreach (var role in roles)
@@ -30,6 +31,7 @@ public static class SeedData
                 LastName = "Salcedo olivares",
                 Email = "2526321@leon.tencm.mx"
             };
+            user.PinHash = hasher.HashPassword(user, "1234");
             var resultUser = await userManager.CreateAsync(user, "123456Abc123!");
             if (resultUser.Succeeded)
             {
@@ -42,6 +44,7 @@ public static class SeedData
                 Email = "23240405@leon.tecnm.mx",
                 LastName = "Ramirez Ramos"
             };
+            christian.PinHash = hasher.HashPassword(user, "1234");
             var resultChristian = await userManager.CreateAsync(christian, "123456Abc123!");
             if (resultChristian.Succeeded)
             {
