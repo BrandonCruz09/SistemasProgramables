@@ -1,21 +1,26 @@
 # PetCare · Equipo 08
 
-Dispensador supervisado de alimento y agua para perros. El sistema integra una ESP32 DevKit, una ESP32-CAM, una computadora con visión por computadora, un panel web local y Cloud Firestore.
+Dispensador supervisado de alimento y agua para perros. Integra ESP32 DevKit, ESP32-CAM, visión artificial en PC, MQTT, un panel web local y Cloud Firestore.
 
-**Video del proyecto:** [Ver en YouTube](https://youtu.be/n1oa04Dzscc)
+**Video:** [Demostración del proyecto](https://youtu.be/n1oa04Dzscc)
 **Repositorio:** [SistemasProgramables](https://github.com/BrandonCruz09/SistemasProgramables) · rama `ago-dic-2026/equipo-08`
 
-## Funciones del sistema
+## Integrantes
 
-- Muestra en gramos el peso del tazón desde la celda de carga y el HX711. La lógica de alimento usa como objetivo 300 g y supervisa el cierre de la compuerta.
-- Controla la compuerta con un servo MG995. El panel permite abrir, cerrar y elegir una posición mediante un deslizador.
-- Acciona la bomba mediante el relevador K1 durante un máximo configurado de 5 segundos por orden.
-- Emite avisos con el buzzer pasivo y presenta las lecturas del DHT22 y del PIR.
-- Recibe video de la ESP32-CAM por HTTP. El servidor de la PC procesa los cuadros con OpenCV y MobileNet-SSD.
-- Comunica telemetría, órdenes y confirmaciones por MQTT. Registra lecturas y eventos seleccionados en Cloud Firestore.
-- Ofrece control manual desde el navegador de la PC o de un teléfono conectado a la misma red local.
+| Integrante | Matrícula | Responsabilidad principal | GitHub |
+|---|---:|---|---|
+| Brandon Leonel Padilla De la Cruz | 22240293 | Firmware ESP32, conexiones, MQTT, servidor y panel | [@BrandonCruz09](https://github.com/BrandonCruz09) |
+| Isaac Eliseo Flores Valencia | 22240324 | Metrología HX711, QA, seguridad y documentación | [@Elifloval04](https://github.com/Elifloval04) |
+| Lidia Verenice Padilla López | 22240312 | Diseño mecánico, carcasa, depósitos y compuerta | [@lipa2016](https://github.com/lipa2016) |
 
-El modo automático por cámara inicia desarmado después de reiniciar y se habilita desde el panel. La detección de imagen informa presencia de perro/persona; la ejecución de órdenes queda bajo las reglas del firmware y del servidor.
+## Funciones
+
+- Mide el peso del tazón de alimento con celda de carga y HX711; el objetivo de servido configurado es 300 g.
+- Acciona la compuerta con un servo MG995; el panel ofrece abrir, cerrar y posición mediante deslizador.
+- Controla la bomba por relevador K1, con un máximo configurado de 5 segundos por orden y opción de paro manual.
+- Publica lecturas de peso, DHT22 y PIR; el buzzer pasivo emite avisos.
+- La ESP32-CAM envía video por HTTP a la computadora local. El video se procesa en la PC y no se almacena en Firestore.
+- Permite control desde PC o teléfono en la misma red local. La automatización visual queda desarmada tras reiniciar y debe activarse desde el panel.
 
 ## Arquitectura
 
@@ -26,75 +31,68 @@ PC ──REST autenticado──> Cloud Firestore: estado, lecturas y eventos
 Teléfono ──HTTP local──> panel servido por la PC
 ```
 
-La ESP32-CAM y la DevKit son placas separadas. Consulta [arquitectura](hardware/arquitectura.png), [cableado de baja tensión](hardware/diagrama.png) y [tabla HAL](hardware/HAL.md) para ver las señales y responsabilidades de cada bloque.
+La DevKit y la ESP32-CAM son placas distintas. Consulta [arquitectura](hardware/arquitectura.png), [diagrama de conexiones](hardware/diagrama.png) y [tabla HAL](hardware/HAL.md).
 
-## Componentes incluidos
+## Tópicos MQTT
 
-ESP32 DevKit, ESP32-CAM OV2640, celda de carga con HX711, DHT22, PIR, servo MG995, relevador HW-383 K1, bomba de agua de 3–5 V, buzzer pasivo, diodo 1N4007, fuente regulada de 5 V, protoboard para señales, depósitos, manguera, tazones y carcasa. La versión final no usa LED RGB ni flotador; la pantalla OLED queda fuera de la integración documentada.
+Prefijo: `petcare/equipo8`. El transporte de cuadros por MQTT es opcional; la configuración actual documentada usa HTTP para el video.
 
-## Pines del firmware integrado
+| Tópico | Dirección | Contenido/uso |
+|---|---|---|
+| `petcare/equipo8/telemetry` | ESP32 → servidor | Peso, sensores, estado de salidas y datos de telemetría |
+| `petcare/equipo8/commands` | Panel/servidor → ESP32 | `feed`, `water`, `stop_water`, `gate_open`, `gate_close`, `gate_position`, `tone`, `auto_enable`, `auto_disable` |
+| `petcare/equipo8/ack` | ESP32 → servidor | Resultado lógico asociado a la orden |
+| `petcare/equipo8/vision` | Visión en PC → integración | Clase, confianza, hora del cuadro y señal de presencia |
+| `petcare/equipo8/cam/frame` | Cámara → servidor, opcional | JPEG; no es el transporte actual del flujo de cámara |
 
-| Módulo | ESP32 DevKit | Función |
-|---|---:|---|
-| HX711 DOUT/DT | GPIO19 | Datos de peso |
-| HX711 SCK | GPIO18 | Reloj del HX711 |
-| DHT22 DATA | GPIO4 | Temperatura y humedad |
-| PIR OUT | GPIO27 | Movimiento |
-| Servo MG995 PWM | GPIO33 | Compuerta |
-| Relevador K1 IN1 | GPIO23 | Bomba de agua; entrada activa en nivel bajo |
-| Buzzer | GPIO22 | Avisos sonoros |
+Un ACK informa que el software aceptó/procesó una orden; por sí solo no confirma movimiento físico.
 
-El factor y la tara que usa el firmware se guardan en `firmware/esp32_v2/calibracion_validada.json`. El firmware conserva esos valores al arrancar y comunica el peso en gramos. El servo opera a 50 Hz con los límites configurados en la tabla HAL.
+## Visión artificial
 
-## Estructura del repositorio
+El servidor de PC procesa cuadros de la ESP32-CAM con OpenCV DNN y MobileNet-SSD. Identifica las clases disponibles del modelo, entre ellas perro y persona. La política de presencia de perro exige confianza mínima `0.60`, un cuadro de hasta 3 segundos y ausencia de detecciones inciertas; de lo contrario no emite señal válida. La detección indica presencia, no confirma que el animal haya comido o bebido. El controlador verifica además el estado del modo automático y las reglas de servido.
 
-```text
-firmware/esp32_v2/     Firmware integrado de la ESP32 DevKit
-firmware/esp32cam/     Cámara OV2640 y conexión Wi-Fi/HTTP
-firmware/lib/          Dependencias MicroPython incluidas
-servidor/              Broker/puente MQTT, IA, panel y Firestore
-interfaz/              HTML, CSS y JavaScript del panel
-hardware/              HAL, diagramas y montaje
-firebase/              Esquema y reglas de referencia
-media/                 Evidencia visual del proyecto
-docs/                 Reporte, guías y conclusiones individuales
+## Materiales y costo
+
+Componentes integrados: ESP32 DevKit, ESP32-CAM OV2640, celda de carga/HX711, DHT22, PIR, servo MG995, relevador HW-383 K1, bomba DC de 3–5 V, diodo 1N4007, buzzer pasivo, fuente regulada de 5 V, protoboard, cableado, depósitos, manguera, tazones y carcasa. El prototipo final no incluye LED RGB, flotador ni OLED.
+
+**Costo total aproximado del prototipo: $1,000–$1,400 MXN**, según la estimación retrospectiva del equipo; no se cuenta con desglose por comprobantes. El cálculo considera materiales y consumibles, entre ellos dos servos MG995 (uno se dañó). Cloud Firestore se configuró en el plan Spark; ese costo de servicio no equivale al costo de materiales.
+
+## Retos técnicos y soluciones
+
+- El módulo IRF520N no accionó la bomba de forma confiable con la señal de 3.3 V; se sustituyó por el relevador K1 y se ordenó el cableado en protoboard.
+- Para reducir fallas de alimentación y ruido inductivo se documentó el retorno V− como GND común de baja tensión y el diodo de protección en paralelo con la bomba.
+- El servo inicial y el recorrido de la compuerta presentaron problemas mecánicos. Se cambió al MG995 y se ajustaron los extremos a 850 µs abierto y 1500 µs cerrado para evitar forzar la tapa.
+- La lectura de peso depende de que el tazón y la plataforma queden libres de apoyos externos. El firmware conserva una referencia nominal de 163 g; su exactitud absoluta requiere contrastarse con una masa medida independientemente.
+- La IP de la PC cambia al cambiar de red; los perfiles locales del broker, la cámara y el panel deben apuntar a la dirección vigente.
+
+## Evidencia visual del prototipo terminado
+
+<p><img src="media/petcare_frontal_montaje.jpg" alt="Vista frontal del dispensador PetCare" width="440"></p>
+<p><img src="media/petcare_cableado_trasero_01.jpg" alt="Vista posterior del cableado y los módulos" width="440"></p>
+<p><img src="media/petcare_esp32cam_detalle.jpg" alt="Detalle de la ESP32-CAM OV2640" width="260"></p>
+
+La [galería de montaje y cableado](media/README.md) contiene las vistas adicionales.
+
+## Firmware y ejecución
+
+El firmware integrado de la DevKit está en `firmware/esp32_v2/`; el de cámara, en `firmware/esp32cam/`. Los perfiles con Wi-Fi, broker y credenciales se mantienen locales y no se publican en GitHub.
+
+```powershell
+python -m pip install -r servidor/requirements.txt
+cd servidor
+python iniciar_integracion.py
 ```
 
-El firmware integrado de la DevKit está en `firmware/esp32_v2/`. No combines módulos de carpetas de versiones anteriores. Los archivos `config_local.py`, credenciales del broker, tokens y perfiles reales permanecen locales y no se publican en GitHub.
+Panel en PC: `http://127.0.0.1:8766/`. En el teléfono, usar `http://IP_DE_LA_PC:8766/` conectado a la misma red. El visor de cámara utiliza el puerto `8765`.
 
-## Preparar y ejecutar en la PC
+## Entrega
 
-Requisitos: Python 3 y los paquetes descritos en `servidor/requirements.txt`. Se necesita Mosquitto para MQTT; Firestore debe quedar configurado con credenciales locales de Firebase.
-
-1. Instala dependencias desde la raíz del proyecto:
-
-   ```powershell
-   python -m pip install -r servidor/requirements.txt
-   ```
-
-2. En `servidor/`, crea los archivos locales a partir de los ejemplos: `server_mqtt_config.example.json`, `server_config.example.json`, `broker.local.conf.example` y `broker.acl.example`. Coloca la IP del equipo y las URL locales correspondientes. Conserva las credenciales fuera del repositorio.
-3. En la ESP32 DevKit, carga los módulos de `firmware/esp32_v2/` y conserva `config_local.py` y `calibracion_validada.json` en la raíz de MicroPython. Carga el firmware de cámara desde `firmware/esp32cam/`.
-4. Inicia broker, servidor de visión y panel desde la carpeta `servidor`:
-
-   ```powershell
-   python iniciar_integracion.py
-   ```
-
-5. Abre `http://127.0.0.1:8766/` en la PC. Para el teléfono, abre `http://IP_DE_LA_PC:8766/` en la misma red local. El visor de cámara usa el puerto `8765`.
-
-La dirección de la PC y la URL de la cámara pueden cambiar al reconectarse al Wi-Fi; actualízalas en los perfiles locales antes de iniciar el servidor.
-
-## Documentación de entrega
-
-- [Tabla HAL](hardware/HAL.md)
-- [Esquema de Cloud Firestore](firebase/esquema.md)
-- [Reporte técnico final](docs/PetCare_Reporte_Tecnico_Final_25nov2026.docx)
-- [Guía de arranque del reporte](docs/Guia_punto_partida_reporte_PetCare.docx)
+- [Reporte técnico final v2 (PDF)](docs/PetCare_Reporte_Final_v2.pdf) — incluye portada, integrantes y las tres conclusiones individuales.
 - [Conclusión individual de Brandon](docs/PetCare_Conclusion_Individual_Brandon_23nov2026.docx)
 - [Conclusión individual de Lidia](docs/PetCare_Conclusion_Individual_Lidia_23nov2026.docx)
-- [Video del proyecto](https://youtu.be/n1oa04Dzscc)
-- [Reporte final v2 (PDF)](docs/PetCare_Reporte_Final_v2.pdf)
-- [Galería actualizada del prototipo y cableado](media/README.md)
-- [Fotos reales del armado (vista trasera y lateral)](media/README.md)
+- [HAL y pines](hardware/HAL.md)
+- [Esquema de Cloud Firestore](firebase/esquema.md)
+- [Video](https://youtu.be/n1oa04Dzscc)
+- [Guías, pruebas y reportes intermedios archivados](docs/archivo_intermedio/ARCHIVO_INTERMEDIO.md)
 
-Equipo 08 · Brandon Leonel Padilla De la Cruz (22240293), Isaac Eliseo Flores Valencia (22240324), Lidia Verenice Padilla López (22240312) · Sistemas Programables · ISC · TecNM León.\n
+Equipo 08 · Sistemas Programables · ISC · TecNM León
