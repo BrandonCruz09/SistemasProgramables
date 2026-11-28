@@ -1,33 +1,42 @@
 # Evidencia visual del montaje PetCare
 
-Fotos reales compartidas por el equipo. Incluyen vistas del prototipo y detalles de la electrónica. Son fotografías del montaje físico, no renders.
+Fotografías reales compartidas por el equipo. Documentan el prototipo físico; no son renders.
 
-## Vistas físicas
+## Vistas exteriores
 
-| Archivo | Vista |
-|---|---|
-| ![Vista frontal del dispensador con ambos depósitos y tazones.](petcare_frontal_montaje.jpg) | Vista frontal del dispensador con ambos depósitos y tazones. |
-| ![Vista lateral del depósito de croquetas y mecanismo de compuerta.](petcare_lateral_compuerta.jpg) | Vista lateral del depósito de croquetas y mecanismo de compuerta. |
+<img src="petcare_frontal_montaje.jpg" alt="Vista frontal del prototipo, con depósitos y tazones." width="380"> &nbsp; <img src="petcare_lateral_compuerta.jpg" alt="Vista lateral de la tolva y la compuerta." width="380">
 
 ## Cableado y electrónica
 
-| Archivo | Vista |
-|---|---|
-| ![Cableado trasero general: placa, protoboard, relevador y sensores.](petcare_cableado_trasero_01.jpg) | Cableado trasero general: placa, protoboard, relevador y sensores. |
-| ![Vista oblicua de la distribución de módulos y conexiones.](petcare_cableado_trasero_02.jpg) | Vista oblicua de la distribución de módulos y conexiones. |
-| ![Vista general posterior del cableado y alimentación.](petcare_cableado_trasero_03.jpg) | Vista general posterior del cableado y alimentación. |
-| ![Detalle del relevador K1 y las conexiones de la bomba.](petcare_rele_bomba_detalle.jpg) | Detalle del relevador K1 y las conexiones de la bomba. |
-| ![Vista amplia del montaje electrónico posterior.](petcare_cableado_trasero_04.jpg) | Vista amplia del montaje electrónico posterior. |
-| ![Vista posterior con el panel de control visible al costado.](petcare_cableado_panel_05.jpg) | Vista posterior con el panel de control visible al costado. |
-| ![Vista general adicional de las conexiones en la parte trasera.](petcare_cableado_trasero_06.jpg) | Vista general adicional de las conexiones en la parte trasera. |
+<img src="petcare_cableado_trasero_01.jpg" alt="Vista general del cableado posterior." width="360">  
+Vista general del cableado posterior.
+
+<img src="petcare_cableado_trasero_02.jpg" alt="Vista oblicua de la electrónica y los cables." width="360">  
+Vista oblicua de la electrónica y los cables.
+
+<img src="petcare_cableado_trasero_03.jpg" alt="Distribución posterior del protoboard y módulos." width="360">  
+Distribución posterior del protoboard y módulos.
+
+<img src="petcare_rele_bomba_detalle.jpg" alt="Detalle del relevador y las conexiones de la bomba." width="360">  
+Detalle del relevador y las conexiones de la bomba.
+
+<img src="petcare_cableado_trasero_04.jpg" alt="Vista amplia de los módulos en la parte posterior." width="360">  
+Vista amplia de los módulos en la parte posterior.
+
+<img src="petcare_cableado_panel_05.jpg" alt="Cableado trasero con la página de control visible." width="360">  
+Cableado trasero con la página de control visible.
+
+<img src="petcare_cableado_trasero_06.jpg" alt="Vista general adicional de la instalación." width="360">  
+Vista general adicional de la instalación.
 
 ## Cámara
 
-![Detalle de la placa ESP32-CAM y su cámara OV2640.](petcare_esp32cam_detalle.jpg)
+<img src="petcare_esp32cam_detalle.jpg" alt="Detalle de la ESP32-CAM OV2640." width="280">
 
-Detalle de la placa ESP32-CAM y su cámara OV2640.
+Detalle de la ESP32-CAM OV2640.
 
-## Otras evidencias del prototipo
+## Evidencia anterior
 
-Las fotografías anteriores `armado_trasera.jpg` y `armado_lateral.jpg` se conservan como evidencia del armado previo.
+Las fotografías `armado_trasera.jpg` y `armado_lateral.jpg` se conservan como evidencia de vistas previas del armado.
+
 Video del proyecto: [YouTube](https://youtu.be/n1oa04Dzscc).
