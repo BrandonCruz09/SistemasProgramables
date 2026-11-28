@@ -8,26 +8,19 @@ Fotografías reales compartidas por el equipo. Documentan el prototipo físico; 
 
 ## Cableado y electrónica
 
-<img src="petcare_cableado_trasero_01.jpg" alt="Vista general del cableado posterior." width="360">  
-Vista general del cableado posterior.
+<img src="petcare_cableado_trasero_01.jpg" alt="Vista general del cableado posterior." width="360"><br>`nVista general del cableado posterior.
 
-<img src="petcare_cableado_trasero_02.jpg" alt="Vista oblicua de la electrónica y los cables." width="360">  
-Vista oblicua de la electrónica y los cables.
+<img src="petcare_cableado_trasero_02.jpg" alt="Vista oblicua de la electrónica y los cables." width="360"><br>`nVista oblicua de la electrónica y los cables.
 
-<img src="petcare_cableado_trasero_03.jpg" alt="Distribución posterior del protoboard y módulos." width="360">  
-Distribución posterior del protoboard y módulos.
+<img src="petcare_cableado_trasero_03.jpg" alt="Distribución posterior del protoboard y módulos." width="360"><br>`nDistribución posterior del protoboard y módulos.
 
-<img src="petcare_rele_bomba_detalle.jpg" alt="Detalle del relevador y las conexiones de la bomba." width="360">  
-Detalle del relevador y las conexiones de la bomba.
+<img src="petcare_rele_bomba_detalle.jpg" alt="Detalle del relevador y las conexiones de la bomba." width="360"><br>`nDetalle del relevador y las conexiones de la bomba.
 
-<img src="petcare_cableado_trasero_04.jpg" alt="Vista amplia de los módulos en la parte posterior." width="360">  
-Vista amplia de los módulos en la parte posterior.
+<img src="petcare_cableado_trasero_04.jpg" alt="Vista amplia de los módulos en la parte posterior." width="360"><br>`nVista amplia de los módulos en la parte posterior.
 
-<img src="petcare_cableado_panel_05.jpg" alt="Cableado trasero con la página de control visible." width="360">  
-Cableado trasero con la página de control visible.
+<img src="petcare_cableado_panel_05.jpg" alt="Cableado trasero con la página de control visible." width="360"><br>`nCableado trasero con la página de control visible.
 
-<img src="petcare_cableado_trasero_06.jpg" alt="Vista general adicional de la instalación." width="360">  
-Vista general adicional de la instalación.
+<img src="petcare_cableado_trasero_06.jpg" alt="Vista general adicional de la instalación." width="360"><br>`nVista general adicional de la instalación.
 
 ## Cámara
 
@@ -40,3 +33,4 @@ Detalle de la ESP32-CAM OV2640.
 Las fotografías `armado_trasera.jpg` y `armado_lateral.jpg` se conservan como evidencia de vistas previas del armado.
 
 Video del proyecto: [YouTube](https://youtu.be/n1oa04Dzscc).
+
