@@ -1,3 +1,12 @@
+# ============================================
+# Proyecto:  SIPME - Sistema Inteligente de Prestamo de Material Electronico
+# Archivo:   DIYables_MicroPython_Keypad.py
+# Objetivo:  Driver para escaneo de teclado matricial 4x4 en MicroPython.
+# Equipo:    Christian de Jesus Ramirez Ramos (23240405), Diego Sanchez Arista (23241079), Mauricio Fernando Salcedo Olivares (23241151)
+# Materia:   Sistemas Programables — ISC TecNM León
+# Semestre:  ago-dic-2026
+# ============================================
+
 """
 This MicroPython library is designed for any hardware plaform that supports MicroPython such as Raspberry Pi Pico, ESP32, Micro:bit... to make it easy to use with keypad 3x4, keypad 4x4 
 

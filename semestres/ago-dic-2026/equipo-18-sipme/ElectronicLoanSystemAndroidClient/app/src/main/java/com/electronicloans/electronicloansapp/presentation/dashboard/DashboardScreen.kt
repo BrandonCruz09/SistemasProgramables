@@ -26,7 +26,8 @@ import com.electronicloans.electronicloansapp.ui.theme.SpeTheme
 fun DashboardScreen(
     state: DashboardUiState,
     onNavigateModule: (AppModule) -> Unit,
-    onNavigateEspNfc: () -> Unit
+    onNavigateEspNfc: () -> Unit,
+    onNavigateFaceId: () -> Unit
 ) {
     val spe = SpeTheme.colors
     val user = state.session?.user
@@ -119,6 +120,12 @@ fun DashboardScreen(
                         subtitle = "Usa el NFC de tu celular como tarjeta para entrar a la estación",
                         icon = SpeIcons.Nfc,
                         onClick = onNavigateEspNfc
+                    )
+                    DashboardModuleCard(
+                        title = "Registro facial (FaceID)",
+                        subtitle = "Registra tu rostro para iniciar sesión con FaceID en la estación",
+                        icon = SpeIcons.FaceId,
+                        onClick = onNavigateFaceId
                     )
                 }
             }

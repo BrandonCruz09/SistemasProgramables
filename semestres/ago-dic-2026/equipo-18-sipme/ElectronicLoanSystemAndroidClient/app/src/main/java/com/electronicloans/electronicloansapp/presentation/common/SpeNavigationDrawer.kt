@@ -21,8 +21,10 @@ fun SpeNavigationDrawerContent(
     role: String,
     activeModule: AppModule?,
     isEspNfcSelected: Boolean,
+    isFaceIdSelected: Boolean,
     onSelectModule: (AppModule) -> Unit,
-    onSelectEspNfc: () -> Unit
+    onSelectEspNfc: () -> Unit,
+    onSelectFaceId: () -> Unit
 ) {
     val spe = SpeTheme.colors
     val sections = AppNavigationConfig.visibleSections(role)
@@ -79,7 +81,7 @@ fun SpeNavigationDrawerContent(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
                     )
                     section.items.forEach { module ->
-                        val selected = !isEspNfcSelected && module == activeModule
+                        val selected = !isEspNfcSelected && !isFaceIdSelected && module == activeModule
                         DrawerNavItem(
                             label = module.title,
                             icon = SpeIcons.forModule(module),
@@ -93,6 +95,12 @@ fun SpeNavigationDrawerContent(
                             icon = SpeIcons.Nfc,
                             selected = isEspNfcSelected,
                             onClick = onSelectEspNfc
+                        )
+                        DrawerNavItem(
+                            label = "Registro facial (FaceID)",
+                            icon = SpeIcons.FaceId,
+                            selected = isFaceIdSelected,
+                            onClick = onSelectFaceId
                         )
                     }
                 }

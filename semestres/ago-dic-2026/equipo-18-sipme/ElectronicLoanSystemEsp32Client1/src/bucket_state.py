@@ -1,3 +1,12 @@
+# ============================================
+# Proyecto:  SIPME - Sistema Inteligente de Prestamo de Material Electronico
+# Archivo:   bucket_state.py
+# Objetivo:  Controla el flujo de prestamo, apertura de cajon y validacion QR por MQTT.
+# Equipo:    Christian de Jesus Ramirez Ramos (23240405), Diego Sanchez Arista (23241079), Mauricio Fernando Salcedo Olivares (23241151)
+# Materia:   Sistemas Programables — ISC TecNM León
+# Semestre:  ago-dic-2026
+# ============================================
+
 import asyncio
 import json
 from bucket_service import BucketService

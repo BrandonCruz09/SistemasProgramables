@@ -8,6 +8,7 @@ import com.electronicloans.electronicloansapp.data.remote.RetrofitClient
 import com.electronicloans.electronicloansapp.presentation.buckets.BucketsViewModel
 import com.electronicloans.electronicloansapp.presentation.dashboard.DashboardViewModel
 import com.electronicloans.electronicloansapp.presentation.espnfc.EspNfcViewModel
+import com.electronicloans.electronicloansapp.presentation.faceid.FaceIdViewModel
 import com.electronicloans.electronicloansapp.presentation.groups.GroupsViewModel
 import com.electronicloans.electronicloansapp.presentation.loans.LoansViewModel
 import com.electronicloans.electronicloansapp.presentation.login.LoginViewModel
@@ -56,6 +57,8 @@ class AppContainer(context: Context) {
                 BucketsViewModel(bucketRepository, materialRepository, authRepository) as T
             modelClass.isAssignableFrom(EspNfcViewModel::class.java) ->
                 EspNfcViewModel(authRepository) as T
+            modelClass.isAssignableFrom(FaceIdViewModel::class.java) ->
+                FaceIdViewModel(authRepository) as T
             else -> throw IllegalArgumentException("ViewModel desconocido: ${modelClass.name}")
         }
     }

@@ -26,6 +26,8 @@ import com.electronicloans.electronicloansapp.presentation.dashboard.DashboardSc
 import com.electronicloans.electronicloansapp.presentation.dashboard.DashboardViewModel
 import com.electronicloans.electronicloansapp.presentation.espnfc.EspNfcScreen
 import com.electronicloans.electronicloansapp.presentation.espnfc.EspNfcViewModel
+import com.electronicloans.electronicloansapp.presentation.faceid.FaceIdScreen
+import com.electronicloans.electronicloansapp.presentation.faceid.FaceIdViewModel
 import com.electronicloans.electronicloansapp.presentation.groups.GroupsScreen
 import com.electronicloans.electronicloansapp.presentation.groups.GroupsViewModel
 import com.electronicloans.electronicloansapp.presentation.loans.LoansScreen
@@ -67,6 +69,12 @@ class SessionViewModelHolder : ViewModel() {
     }
 }
 
+private enum class StudentExtraSection {
+    NONE,
+    ESP_NFC,
+    FACE_ID
+}
+
 private inline fun <reified T : ViewModel> getViewModel(
     store: ViewModelStore,
     factory: ViewModelProvider.Factory
@@ -84,9 +92,12 @@ fun AppNavHost(
         ViewModelProvider(owner)[SessionViewModelHolder::class.java]
     }
     var activeModuleName by rememberSaveable { mutableStateOf(AppModule.HOME.name) }
-    var isEspNfcActive by rememberSaveable { mutableStateOf(false) }
+    var extraSectionName by rememberSaveable { mutableStateOf(StudentExtraSection.NONE.name) }
     val activeModule = remember(activeModuleName) {
         AppModule.entries.find { it.name == activeModuleName } ?: AppModule.HOME
+    }
+    val extraSection = remember(extraSectionName) {
+        StudentExtraSection.entries.find { it.name == extraSectionName } ?: StudentExtraSection.NONE
     }
 
     if (session == null) {
@@ -97,7 +108,7 @@ fun AppNavHost(
         LaunchedEffect(Unit) {
             sessionHolder.clearSessionStore()
             activeModuleName = AppModule.HOME.name
-            isEspNfcActive = false
+            extraSectionName = StudentExtraSection.NONE.name
         }
         LoginScreen(
             state = loginState,
@@ -119,12 +130,12 @@ fun AppNavHost(
         AppNavigationConfig.allowedModules(currentSession.role)
     }
 
-    LaunchedEffect(allowedModules, activeModule, isAdmin) {
+    LaunchedEffect(allowedModules, activeModule, isAdmin, extraSection) {
         if (activeModule !in allowedModules) {
             activeModuleName = AppModule.HOME.name
         }
-        if (isAdmin && isEspNfcActive) {
-            isEspNfcActive = false
+        if (isAdmin && extraSection != StudentExtraSection.NONE) {
+            extraSectionName = StudentExtraSection.NONE.name
         }
     }
 
@@ -149,23 +160,26 @@ fun AppNavHost(
     val espNfcViewModel = remember(sessionStore) {
         getViewModel<EspNfcViewModel>(sessionStore, container.viewModelFactory)
     }
+    val faceIdViewModel = remember(sessionStore) {
+        getViewModel<FaceIdViewModel>(sessionStore, container.viewModelFactory)
+    }
 
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
-    BackHandler(enabled = drawerState.isOpen || isEspNfcActive || activeModule != AppModule.HOME) {
+    BackHandler(enabled = drawerState.isOpen || extraSection != StudentExtraSection.NONE || activeModule != AppModule.HOME) {
         when {
             drawerState.isOpen -> scope.launch { drawerState.close() }
-            isEspNfcActive -> isEspNfcActive = false
+            extraSection != StudentExtraSection.NONE -> extraSectionName = StudentExtraSection.NONE.name
             else -> activeModuleName = AppModule.HOME.name
         }
     }
 
-    LaunchedEffect(activeModule, isEspNfcActive) {
-        if (isEspNfcActive) {
-            espNfcViewModel.refreshSavedCard()
-        } else {
-            when (activeModule) {
+    LaunchedEffect(activeModule, extraSection) {
+        when (extraSection) {
+            StudentExtraSection.ESP_NFC -> espNfcViewModel.refreshSavedCard()
+            StudentExtraSection.FACE_ID -> faceIdViewModel.loadStatus()
+            StudentExtraSection.NONE -> when (activeModule) {
                 AppModule.HOME -> Unit
                 AppModule.MATERIALS -> materialsViewModel.loadIfEmpty()
                 AppModule.LOANS -> loansViewModel.loadIfEmpty()
@@ -181,15 +195,20 @@ fun AppNavHost(
         drawerContent = {
             SpeNavigationDrawerContent(
                 role = currentSession.role,
-                activeModule = if (isEspNfcActive) null else activeModule,
-                isEspNfcSelected = isEspNfcActive,
+                activeModule = if (extraSection != StudentExtraSection.NONE) null else activeModule,
+                isEspNfcSelected = extraSection == StudentExtraSection.ESP_NFC,
+                isFaceIdSelected = extraSection == StudentExtraSection.FACE_ID,
                 onSelectModule = { target ->
-                    isEspNfcActive = false
+                    extraSectionName = StudentExtraSection.NONE.name
                     activeModuleName = target.name
                     scope.launch { drawerState.close() }
                 },
                 onSelectEspNfc = {
-                    isEspNfcActive = true
+                    extraSectionName = StudentExtraSection.ESP_NFC.name
+                    scope.launch { drawerState.close() }
+                },
+                onSelectFaceId = {
+                    extraSectionName = StudentExtraSection.FACE_ID.name
                     scope.launch { drawerState.close() }
                 }
             )
@@ -200,7 +219,8 @@ fun AppNavHost(
             topBar = {
                 SpeTopBar(
                     title = when {
-                        isEspNfcActive -> "Acceso ESP32 (NFC)"
+                        extraSection == StudentExtraSection.ESP_NFC -> "Acceso ESP32 (NFC)"
+                        extraSection == StudentExtraSection.FACE_ID -> "Registro facial (FaceID)"
                         activeModule == AppModule.HOME -> "Panel"
                         else -> activeModule.title
                     },
@@ -217,33 +237,55 @@ fun AppNavHost(
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
-                if (isEspNfcActive) {
-                    val state by espNfcViewModel.uiState.collectAsState()
-                    EspNfcScreen(
-                        state = state,
-                        studentFullName = "${currentSession.user.name} ${currentSession.user.lastName}".trim(),
-                        onControlNumberChange = espNfcViewModel::onControlNumberChange,
-                        onNipChange = espNfcViewModel::onNipChange,
-                        onSaveCard = espNfcViewModel::saveAndActivateCard,
-                        onToggleHce = espNfcViewModel::toggleHceEnabled,
-                        onStartEditing = espNfcViewModel::startEditing,
-                        onCancelEditing = espNfcViewModel::cancelEditing,
-                        onStartWritingTag = espNfcViewModel::startWritingTag,
-                        onCancelWritingTag = espNfcViewModel::cancelWritingTag,
-                        onTagWriteResult = espNfcViewModel::onTagWriteResult,
-                        onUnlinkCard = espNfcViewModel::unlinkCard,
-                        onDismissError = espNfcViewModel::dismissError
-                    )
-                } else {
-                    when (activeModule) {
-                        AppModule.HOME -> {
-                            val state by dashboardViewModel.uiState.collectAsState()
-                            DashboardScreen(
-                                state = state,
-                                onNavigateModule = { activeModuleName = it.name },
-                                onNavigateEspNfc = { isEspNfcActive = true }
-                            )
-                        }
+                when (extraSection) {
+                    StudentExtraSection.ESP_NFC -> {
+                        val state by espNfcViewModel.uiState.collectAsState()
+                        EspNfcScreen(
+                            state = state,
+                            studentFullName = "${currentSession.user.name} ${currentSession.user.lastName}".trim(),
+                            onControlNumberChange = espNfcViewModel::onControlNumberChange,
+                            onNipChange = espNfcViewModel::onNipChange,
+                            onSaveCard = espNfcViewModel::saveAndActivateCard,
+                            onToggleHce = espNfcViewModel::toggleHceEnabled,
+                            onStartEditing = espNfcViewModel::startEditing,
+                            onCancelEditing = espNfcViewModel::cancelEditing,
+                            onStartWritingTag = espNfcViewModel::startWritingTag,
+                            onCancelWritingTag = espNfcViewModel::cancelWritingTag,
+                            onTagWriteResult = espNfcViewModel::onTagWriteResult,
+                            onUnlinkCard = espNfcViewModel::unlinkCard,
+                            onDismissError = espNfcViewModel::dismissError
+                        )
+                    }
+                    StudentExtraSection.FACE_ID -> {
+                        val state by faceIdViewModel.uiState.collectAsState()
+                        FaceIdScreen(
+                            state = state,
+                            studentFullName = "${currentSession.user.name} ${currentSession.user.lastName}".trim(),
+                            studentEmail = currentSession.user.email,
+                            onStartCapture = faceIdViewModel::startCapture,
+                            onCancelCapture = faceIdViewModel::cancelCapture,
+                            onPhotoCaptured = faceIdViewModel::onPhotoCaptured,
+                            onRetakePhoto = faceIdViewModel::retakePhoto,
+                            onCaptureError = faceIdViewModel::onCaptureError,
+                            onRegisterFace = faceIdViewModel::registerFace,
+                            onRequestDelete = faceIdViewModel::requestDelete,
+                            onConfirmDelete = faceIdViewModel::confirmDelete,
+                            onDismissDelete = faceIdViewModel::dismissDelete,
+                            onDismissError = faceIdViewModel::dismissError,
+                            onDismissSuccess = faceIdViewModel::dismissSuccess
+                        )
+                    }
+                    StudentExtraSection.NONE -> {
+                        when (activeModule) {
+                            AppModule.HOME -> {
+                                val state by dashboardViewModel.uiState.collectAsState()
+                                DashboardScreen(
+                                    state = state,
+                                    onNavigateModule = { activeModuleName = it.name },
+                                    onNavigateEspNfc = { extraSectionName = StudentExtraSection.ESP_NFC.name },
+                                    onNavigateFaceId = { extraSectionName = StudentExtraSection.FACE_ID.name }
+                                )
+                            }
                         AppModule.MATERIALS -> {
                             val state by materialsViewModel.uiState.collectAsState()
                             MaterialsScreen(
@@ -335,6 +377,7 @@ fun AppNavHost(
                                 onDismissError = bucketsViewModel::dismissError
                             )
                         }
+                    }
                     }
                 }
             }

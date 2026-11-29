@@ -1,3 +1,12 @@
+# ============================================
+# Proyecto:  SIPME - Sistema Inteligente de Prestamo de Material Electronico
+# Archivo:   micropyGPS.py
+# Objetivo:  Parser de sentencias GPS NMEA para MicroPython.
+# Equipo:    Christian de Jesus Ramirez Ramos (23240405), Diego Sanchez Arista (23241079), Mauricio Fernando Salcedo Olivares (23241151)
+# Materia:   Sistemas Programables — ISC TecNM León
+# Semestre:  ago-dic-2026
+# ============================================
+
 """
 # MicropyGPS - a GPS NMEA sentence parser for Micropython/Python 3.X
 # Copyright (c) 2017 Michael Calvin McCoy (calvin.mccoy@protonmail.com)

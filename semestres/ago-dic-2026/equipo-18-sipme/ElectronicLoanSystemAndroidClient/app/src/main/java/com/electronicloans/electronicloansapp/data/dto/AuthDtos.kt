@@ -23,3 +23,7 @@ data class LoginEspRequest(
     val controlNumber: String,
     val nip: String
 )
+
+data class FaceEmbeddingStatusDto(
+    val registered: Boolean
+)

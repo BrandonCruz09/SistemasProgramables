@@ -1,3 +1,12 @@
+# ============================================
+# Proyecto:  SIPME - Sistema Inteligente de Prestamo de Material Electronico
+# Archivo:   keypad_manager.py
+# Objetivo:  Administra lectura, antirrebote y atajos del teclado matricial 4x4.
+# Equipo:    Christian de Jesus Ramirez Ramos (23240405), Diego Sanchez Arista (23241079), Mauricio Fernando Salcedo Olivares (23241151)
+# Materia:   Sistemas Programables — ISC TecNM León
+# Semestre:  ago-dic-2026
+# ============================================
+
 from DIYables_MicroPython_Keypad import Keypad
 from exceptions import LogoutException
 import constants

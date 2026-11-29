@@ -1,3 +1,12 @@
+# ============================================
+# Proyecto:  SIPME - Sistema Inteligente de Prestamo de Material Electronico
+# Archivo:   network_manager.py
+# Objetivo:  Administra la conexion Wi-Fi STA del ESP32 Cliente 3.
+# Equipo:    Christian de Jesus Ramirez Ramos (23240405), Diego Sanchez Arista (23241079), Mauricio Fernando Salcedo Olivares (23241151)
+# Materia:   Sistemas Programables — ISC TecNM León
+# Semestre:  ago-dic-2026
+# ============================================
+
 """Administra la conexión Wi-Fi del ESP32 mediante MicroPython."""
 
 import network

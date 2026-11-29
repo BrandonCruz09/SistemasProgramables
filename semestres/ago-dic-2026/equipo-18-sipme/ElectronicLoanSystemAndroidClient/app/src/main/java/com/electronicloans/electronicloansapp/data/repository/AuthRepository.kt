@@ -7,6 +7,10 @@ import com.electronicloans.electronicloansapp.data.remote.ApiService
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import retrofit2.HttpException
 
 interface TokenStore {
     fun read(): String?
@@ -72,6 +76,25 @@ class AuthRepository(
 
     fun clearEspCard() {
         espCardStore?.clearEspCard()
+    }
+
+    suspend fun getFaceIdStatus(): Boolean? {
+        return try {
+            apiProvider().getFaceEmbeddingStatus().registered
+        } catch (e: HttpException) {
+            if (e.code() == 404 || e.code() == 405) null else throw e
+        }
+    }
+
+    suspend fun registerFaceEmbedding(imageBytes: ByteArray, fileName: String = "face.jpg") {
+        require(imageBytes.isNotEmpty()) { "La imagen del rostro está vacía." }
+        val requestBody = imageBytes.toRequestBody("image/jpeg".toMediaType())
+        val part = MultipartBody.Part.createFormData("file", fileName, requestBody)
+        apiProvider().uploadFaceEmbedding(part)
+    }
+
+    suspend fun removeFaceEmbedding() {
+        apiProvider().deleteFaceEmbedding()
     }
 
     fun logout(message: String? = null) {

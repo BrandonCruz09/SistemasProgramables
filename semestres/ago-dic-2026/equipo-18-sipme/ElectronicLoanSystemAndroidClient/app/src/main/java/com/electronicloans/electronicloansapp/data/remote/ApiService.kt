@@ -1,12 +1,17 @@
 package com.electronicloans.electronicloansapp.data.remote
 
 import com.electronicloans.electronicloansapp.data.dto.*
+import okhttp3.MultipartBody
 import retrofit2.http.*
 
 interface ApiService {
     @POST("api/auth/login") suspend fun login(@Body request: LoginRequest): AuthDto
     @POST("api/auth/login/esp") suspend fun loginEsp(@Body request: LoginEspRequest): AuthDto
     @GET("api/auth/verify") suspend fun verify(): AuthDto
+    @GET("api/auth/embedding") suspend fun getFaceEmbeddingStatus(): FaceEmbeddingStatusDto
+    @Multipart
+    @POST("api/auth/embedding") suspend fun uploadFaceEmbedding(@Part file: MultipartBody.Part)
+    @DELETE("api/auth/embedding") suspend fun deleteFaceEmbedding()
     @GET("api/material") suspend fun getMaterials(@Query("page") page: Int = 1, @Query("size") size: Int = 10, @Query("name") name: String? = null, @Query("withoutBucket") withoutBucket: Boolean = false): PagedResponse<MaterialResponseDto>
     @GET("api/material/{id}") suspend fun getMaterial(@Path("id") id: Int): MaterialResponseDto
     @POST("api/material") suspend fun createMaterial(@Body body: MaterialRequest): MaterialResponseDto

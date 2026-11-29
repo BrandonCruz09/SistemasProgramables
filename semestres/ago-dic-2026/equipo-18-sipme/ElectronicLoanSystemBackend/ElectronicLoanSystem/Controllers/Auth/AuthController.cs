@@ -53,14 +53,30 @@ public class AuthController: ControllerBase
         return Ok(await _service.LoginFaceIdRaw(ms.ToArray(), width, height));
     }
 
-    //[Authorize]
+    [Authorize]
+    [HttpGet("embedding")]
+    public async Task<ActionResult> GetEmbeddingStatus()
+    {
+        var registered = await _service.HasFaceEmbedding(User);
+        return Ok(new { registered });
+    }
+
+    [Authorize]
     [HttpPost("embedding")]
     public async Task<ActionResult> CreateEmbedding(
         IFormFile file
     )
     {
-        await _service.CreateEmbedding(file);
+        await _service.CreateEmbedding(file, User);
 
+        return NoContent();
+    }
+
+    [Authorize]
+    [HttpDelete("embedding")]
+    public async Task<ActionResult> DeleteEmbedding()
+    {
+        await _service.DeleteEmbedding(User);
         return NoContent();
     }
 

@@ -1,3 +1,12 @@
+# ============================================
+# Proyecto:  SIPME - Sistema Inteligente de Prestamo de Material Electronico
+# Archivo:   write_card.py
+# Objetivo:  Utilidad para grabar credenciales NDEF/MIFARE en tarjetas NFC.
+# Equipo:    Christian de Jesus Ramirez Ramos (23240405), Diego Sanchez Arista (23241079), Mauricio Fernando Salcedo Olivares (23241151)
+# Materia:   Sistemas Programables — ISC TecNM León
+# Semestre:  ago-dic-2026
+# ============================================
+
 """Utilidad manual para grabar credenciales en tarjetas MIFARE Classic o tags NTAG con el PN532.
 
 Uso en REPL de MicroPython o con mpremote:

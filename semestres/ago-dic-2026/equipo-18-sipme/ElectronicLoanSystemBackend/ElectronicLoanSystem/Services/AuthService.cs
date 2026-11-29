@@ -135,20 +135,48 @@ public class AuthService : IAuthService
         throw new NotImplementedException();
     }
 
-    public async Task CreateEmbedding(IFormFile file)
+    public async Task CreateEmbedding(IFormFile file, ClaimsPrincipal user)
     {
-        var embedding = await ExtractFaceEmbeddingAsync(file, "No hay rostros");
+        if (file is null || file.Length == 0)
+        {
+            throw new ApiBadRequestException("Debes enviar una imagen válida");
+        }
 
-        var user = await FindUserByEmail("23240405@leon.tecnm.mx");
-        user.FaceEmbedding = new Vector(embedding);
+        var foundUser = await GetAuthenticatedUserAsync(user);
+        var embedding = await ExtractFaceEmbeddingAsync(file, "No se detectó un rostro en la imagen");
+        foundUser.FaceEmbedding = new Vector(embedding);
 
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task<bool> HasFaceEmbedding(ClaimsPrincipal user)
+    {
+        var foundUser = await GetAuthenticatedUserAsync(user);
+        return foundUser.FaceEmbedding != null;
+    }
+
+    public async Task DeleteEmbedding(ClaimsPrincipal user)
+    {
+        var foundUser = await GetAuthenticatedUserAsync(user);
+        foundUser.FaceEmbedding = null;
         await _context.SaveChangesAsync();
     }
 
     private async Task<float[]> ExtractFaceEmbeddingAsync(IFormFile file, string notDetectedMessage)
     {
-        using var image = await Image.LoadAsync<Rgb24>(file.OpenReadStream());
-        return ExtractFaceEmbeddingFromImage(image, notDetectedMessage);
+        try
+        {
+            using var image = await Image.LoadAsync<Rgb24>(file.OpenReadStream());
+            return ExtractFaceEmbeddingFromImage(image, notDetectedMessage);
+        }
+        catch (UnknownImageFormatException)
+        {
+            throw new ApiBadRequestException("El formato de la imagen no es compatible");
+        }
+        catch (InvalidImageContentException)
+        {
+            throw new ApiBadRequestException("La imagen enviada está dañada o es inválida");
+        }
     }
 
     private float[] ExtractFaceEmbeddingFromImage(Image<Rgb24> image, string notDetectedMessage)
@@ -172,14 +200,7 @@ public class AuthService : IAuthService
 
     public async Task<VerifyResponseDto> Verify(ClaimsPrincipal user)
     {
-        var userId = user.FindFirstValue(ClaimTypes.NameIdentifier) ?? user.FindFirstValue("sub");
-
-        if (string.IsNullOrEmpty(userId))
-        {
-            throw new UnauthorizedAccessException("");
-        }
-
-        var foundUser = await FindUserById(userId);
+        var foundUser = await GetAuthenticatedUserAsync(user);
 
         var role = user.FindFirstValue(ClaimTypes.Role) ?? user.FindFirstValue("role");
         if (string.IsNullOrEmpty(role))
@@ -193,6 +214,18 @@ public class AuthService : IAuthService
             User = foundUser.ToResponseDto(),
             Role = role
         };
+    }
+
+    private async Task<User> GetAuthenticatedUserAsync(ClaimsPrincipal user)
+    {
+        var userId = user.FindFirstValue(ClaimTypes.NameIdentifier) ?? user.FindFirstValue("sub");
+
+        if (string.IsNullOrEmpty(userId))
+        {
+            throw new UnauthorizedAccessException("");
+        }
+
+        return await FindUserById(userId);
     }
 
     private async Task<User> FindMatchingUserAsync(float[] embedding, float threshold)

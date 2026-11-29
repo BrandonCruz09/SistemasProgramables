@@ -1,3 +1,12 @@
+# ============================================
+# Proyecto:  SIPME - Sistema Inteligente de Prestamo de Material Electronico
+# Archivo:   app.py
+# Objetivo:  Coordina la captura de camara para FaceID y lectura QR via MQTT.
+# Equipo:    Christian de Jesus Ramirez Ramos (23240405), Diego Sanchez Arista (23241079), Mauricio Fernando Salcedo Olivares (23241151)
+# Materia:   Sistemas Programables — ISC TecNM León
+# Semestre:  ago-dic-2026
+# ============================================
+
 import gc
 import json
 import time
@@ -18,7 +27,7 @@ class App:
     QR_FRAME_DELAY_MS = 800
 
     def __init__(self) -> None:
-        self._network = NetworkManager("Alex", "123456789")
+        self._network = NetworkManager(constants.wifi_ssid, constants.wifi_password)
         self._camera = CamaraManager()
         self._auth_service = AuthService()
         self._qr_service = QrService()

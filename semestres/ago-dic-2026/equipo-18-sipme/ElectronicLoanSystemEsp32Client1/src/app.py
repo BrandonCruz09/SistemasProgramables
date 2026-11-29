@@ -1,3 +1,12 @@
+# ============================================
+# Proyecto:  SIPME - Sistema Inteligente de Prestamo de Material Electronico
+# Archivo:   app.py
+# Objetivo:  Orquesta la terminal principal ESP32 con pantalla, teclado, NFC y MQTT.
+# Equipo:    Christian de Jesus Ramirez Ramos (23240405), Diego Sanchez Arista (23241079), Mauricio Fernando Salcedo Olivares (23241151)
+# Materia:   Sistemas Programables — ISC TecNM León
+# Semestre:  ago-dic-2026
+# ============================================
+
 from network_manager import NetworkManager
 from auth_service import AuthService
 from display_manager import DisplayManager
@@ -17,7 +26,7 @@ import constants
 
 class App:
     def __init__(self):
-        self._network = NetworkManager("Alex", "123456789")
+        self._network = NetworkManager(constants.wifi_ssid, constants.wifi_password)
         self._auth_service = AuthService()
         self._spi = SpiManager(2, 18,23)
         self._display = DisplayManager(self._spi.get_spi(), 2, 4, 5)

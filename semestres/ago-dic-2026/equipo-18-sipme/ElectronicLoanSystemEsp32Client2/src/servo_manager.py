@@ -1,3 +1,12 @@
+# ============================================
+# Proyecto:  SIPME - Sistema Inteligente de Prestamo de Material Electronico
+# Archivo:   servo_manager.py
+# Objetivo:  Controla por PWM los servomotores de rotacion continua de 360 grados.
+# Equipo:    Christian de Jesus Ramirez Ramos (23240405), Diego Sanchez Arista (23241079), Mauricio Fernando Salcedo Olivares (23241151)
+# Materia:   Sistemas Programables — ISC TecNM León
+# Semestre:  ago-dic-2026
+# ============================================
+
 # importamos Pin para seleccionar la salida, PWM para generar el pulso y time para pausas
 import time
 from machine import Pin, PWM

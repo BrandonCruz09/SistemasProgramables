@@ -1,3 +1,12 @@
+# ============================================
+# Proyecto:  SIPME - Sistema Inteligente de Prestamo de Material Electronico
+# Archivo:   pn532.py
+# Objetivo:  Driver I2C para el controlador NFC/RFID PN532.
+# Equipo:    Christian de Jesus Ramirez Ramos (23240405), Diego Sanchez Arista (23241079), Mauricio Fernando Salcedo Olivares (23241151)
+# Materia:   Sistemas Programables — ISC TecNM León
+# Semestre:  ago-dic-2026
+# ============================================
+
 """
 This MicroPython module lets you communicate with the PN532 nfc/rfid module over I2C,
 It also covers auth/read/write on a mifare card.
