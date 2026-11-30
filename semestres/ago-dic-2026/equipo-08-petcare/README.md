@@ -13,6 +13,14 @@ Dispensador supervisado de alimento y agua para perros. Integra ESP32 DevKit, ES
 | Isaac Eliseo Flores Valencia | 22240324 | Metrología HX711, QA, seguridad y documentación | [@Elifloval04](https://github.com/Elifloval04) |
 | Lidia Verenice Padilla López | 22240312 | Diseño mecánico, carcasa, depósitos y compuerta | [@lipa2016](https://github.com/lipa2016) |
 
+## Roles y conclusiones individuales
+
+**Brandon Leonel Padilla De la Cruz — firmware e integración.** Se encargó del firmware de la ESP32, el cableado e integración de módulos, la comunicación MQTT, el servidor local y el panel web. Su conclusión individual está en el [documento de Brandon](docs/PetCare_Conclusion_Individual_Brandon_23nov2026.docx).
+
+**Isaac Eliseo Flores Valencia — metrología, calidad y seguridad.** Se encargó de la calibración metrológica de la celda HX711, las pruebas automatizadas de software y firmware, la revisión de seguridad operacional y la documentación técnica. En su reflexión personal del reporte final, señala: “Para mí, la reflexión que me deja este proyecto es que resulta muy impresionante ver cómo todo lo que estudiamos a lo largo del curso, que en algún momento llegamos a preguntarnos para qué nos podía servir, pudimos ir implementando al planificar un proyecto y llevarlo a la realidad. Es muy gratificante ver cómo todos esos conocimientos se integran en un proyecto que realmente funciona.” Esta reflexión corresponde al apartado 9.3 del [reporte final](docs/PetCare_Reporte_Final_v2.pdf).
+
+**Lidia Verenice Padilla López — diseño mecánico y construcción.** Se encargó de diseñar y construir la base y carcasa, acomodar los depósitos y tazones, y ajustar mecánicamente la compuerta. Su conclusión individual está en el [documento de Lidia](docs/PetCare_Conclusion_Individual_Lidia_23nov2026.docx).
+
 ## Funciones
 
 - Mide el peso del tazón de alimento con celda de carga y HX711; el objetivo de servido configurado es 300 g.
@@ -32,6 +40,8 @@ Teléfono ──HTTP local──> panel servido por la PC
 ```
 
 La DevKit y la ESP32-CAM son placas distintas. Consulta [arquitectura](hardware/arquitectura.png), [diagrama de conexiones](hardware/diagrama.png) y [tabla HAL](hardware/HAL.md).
+
+La tabla HAL documenta los GPIO usados, función, condición de validación y alimentación. La OLED, el flotador y el LED RGB no forman parte de la versión final.
 
 ## Tópicos MQTT
 
@@ -56,6 +66,10 @@ El servidor de PC procesa cuadros de la ESP32-CAM con OpenCV DNN y MobileNet-SSD
 Componentes integrados: ESP32 DevKit, ESP32-CAM OV2640, celda de carga/HX711, DHT22, PIR, servo MG995, relevador HW-383 K1, bomba DC de 3–5 V, diodo 1N4007, buzzer pasivo, fuente regulada de 5 V, protoboard, cableado, depósitos, manguera, tazones y carcasa. El prototipo final no incluye LED RGB, flotador ni OLED.
 
 **Costo total aproximado del prototipo: $1,000–$1,400 MXN**, según la estimación retrospectiva del equipo; no se cuenta con desglose por comprobantes. El cálculo considera materiales y consumibles, entre ellos dos servos MG995 (uno se dañó). Cloud Firestore se configuró en el plan Spark; ese costo de servicio no equivale al costo de materiales.
+
+## Reglas de Firebase y protección
+
+Las reglas versionadas no habilitan lectura ni escritura pública. Las [reglas de Firestore](firebase/firestore.rules) exigen autenticación y restringen el acceso a un UID propietario; `OWNER_UID` es un marcador que debe reemplazarse únicamente en la configuración privada antes de desplegar. Las [reglas de Realtime Database](firebase/reglas.json) niegan acceso global y solo muestran una ruta de ejemplo restringida. Los secretos, tokens y UID privados no se incluyen en este repositorio. Los archivos versionados documentan la política esperada, pero no demuestran por sí mismos cuál configuración está activa en la consola de Firebase.
 
 ## Retos técnicos y soluciones
 
@@ -87,8 +101,9 @@ Panel en PC: `http://127.0.0.1:8766/`. En el teléfono, usar `http://IP_DE_LA_PC
 
 ## Entrega
 
-- [Reporte técnico final v2 (PDF)](docs/PetCare_Reporte_Final_v2.pdf) — incluye portada, integrantes y las tres conclusiones individuales.
+- [Reporte técnico final v2 (PDF)](docs/PetCare_Reporte_Final_v2.pdf) — incluye portada, roles y reflexiones individuales; la reflexión de Isaac también queda transcrita arriba.
 - [Conclusión individual de Brandon](docs/PetCare_Conclusion_Individual_Brandon_23nov2026.docx)
+- [Conclusión individual de Isaac](#roles-y-conclusiones-individuales) — reflexión personal transcrita del apartado 9.3 del reporte final.
 - [Conclusión individual de Lidia](docs/PetCare_Conclusion_Individual_Lidia_23nov2026.docx)
 - [HAL y pines](hardware/HAL.md)
 - [Esquema de Cloud Firestore](firebase/esquema.md)

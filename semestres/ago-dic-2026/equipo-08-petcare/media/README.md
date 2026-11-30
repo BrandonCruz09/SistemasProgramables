@@ -1,42 +1,25 @@
-# Evidencia visual del montaje PetCare
+# PetCare: evidencia fotográfica
 
-Fotografías reales compartidas por el equipo. Documentan el prototipo físico; no son renders.
+Fotografías del prototipo físico terminado, compartidas por el equipo.
 
-## Vistas exteriores
+## Vista frontal y compuerta
 
-<img src="petcare_frontal_montaje.jpg" alt="Vista frontal del prototipo, con depósitos y tazones." width="380"> &nbsp; <img src="petcare_lateral_compuerta.jpg" alt="Vista lateral de la tolva y la compuerta." width="380">
+![Vista frontal del dispensador con depósitos y tazones](petcare_frontal_montaje.jpg)
 
-## Cableado y electrónica
+![Vista lateral de la tolva y la compuerta](petcare_lateral_compuerta.jpg)
 
-<img src="petcare_cableado_trasero_01.jpg" alt="Vista general del cableado posterior." width="360"><br>
-Vista general del cableado posterior.
+## Electrónica y cableado
 
-<img src="petcare_cableado_trasero_02.jpg" alt="Vista oblicua de la electrónica y los cables." width="360"><br>
-Vista oblicua de la electrónica y los cables.
+![Vista general del cableado posterior](petcare_cableado_trasero_01.jpg)
 
-<img src="petcare_cableado_trasero_03.jpg" alt="Distribución posterior del protoboard y módulos." width="360"><br>
-Distribución posterior del protoboard y módulos.
+![Detalle del relevador y la bomba](petcare_rele_bomba_detalle.jpg)
 
-<img src="petcare_rele_bomba_detalle.jpg" alt="Detalle del relevador y las conexiones de la bomba." width="360"><br>
-Detalle del relevador y las conexiones de la bomba.
-
-<img src="petcare_cableado_trasero_04.jpg" alt="Vista amplia de los módulos en la parte posterior." width="360"><br>
-Vista amplia de los módulos en la parte posterior.
-
-<img src="petcare_cableado_panel_05.jpg" alt="Cableado trasero con la página de control visible." width="360"><br>
-Cableado trasero con la página de control visible.
-
-<img src="petcare_cableado_trasero_06.jpg" alt="Vista general adicional de la instalación." width="360"><br>
-Vista general adicional de la instalación.
+![Vista del panel electrónico y sus conexiones](petcare_cableado_panel_05.jpg)
 
 ## Cámara
 
-<img src="petcare_esp32cam_detalle.jpg" alt="Detalle de la ESP32-CAM OV2640." width="280">
+![Detalle de la ESP32-CAM OV2640](petcare_esp32cam_detalle.jpg)
 
-Detalle de la ESP32-CAM OV2640.
+El resto de las vistas del montaje está en esta carpeta. Las imágenes muestran el armado físico; no se presentan como diagramas eléctricos.
 
-## Evidencia anterior
-
-Las fotografías `armado_trasera.jpg` y `armado_lateral.jpg` se conservan como evidencia de vistas previas del armado.
-
-Video del proyecto: [YouTube](https://youtu.be/n1oa04Dzscc).
+Video demostrativo: [PetCare en YouTube](https://youtu.be/n1oa04Dzscc).
