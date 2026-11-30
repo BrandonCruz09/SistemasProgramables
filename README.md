@@ -59,7 +59,7 @@ problemas reales de **inclusión social y computación cognitiva**, integrando:
 | 14 | **EcoClasifica** | Basurero inteligente | Tiquet Andrade Ariel · Torres Rodríguez Franco | [📁](semestres/ago-dic-2026/equipo-14-ecoclasifica) | — |
 | 15 | **ElfFactory** | Villa navideña | Espinoza Ramírez Luis · Ramírez Bravo Fátima · Rodríguez Pérez Eduardo | [📁](semestres/ago-dic-2026/equipo-15-elffactory) | — |
 | 16 | **MARC5** | Manipulador 5 ejes | Hernández Hernández José Manuel · Sepúlveda Becerra Frida · Silva Sánchez Enrique | [📁](semestres/ago-dic-2026/equipo-16-marc5) | — |
-| 17 | **PIE DIAFOOT** | Detección de pie diabético | Ángeles Pérez Danna · López Estrada Andrea · Moreno Gómez Geovanni | [📁](semestres/ago-dic-2026/equipo-17-piediadiafoot) | — |
+| 17 | **PIE DIAFOOT** | Detección de pie diabético | Ángeles Pérez Danna · López Estrada Andrea · Moreno Gómez Geovanni | [📁](semestres/ago-dic-2026/equipo-17-piediadiafoot) | CALIFICADO |
 | 18 | **SIPME** | Préstamo material electrónico | Ramírez Ramos Christian · Salcedo Olivares Fernando · Sánchez Arista Diego | [📁](semestres/ago-dic-2026/equipo-18-sipme) | — |
 | 19 | **SmartLocker** | Casillero caja fuerte acceso biométrico | Martínez Bárcenas Carlos · Mora Vázquez Christian · Muñoz Vázquez César | [📁](semestres/ago-dic-2026/equipo-19-smartlocker) | — |
 | 20 | **Por definir** | Por definir | Martínez Caudillo Diego · Salazar García Angel | [📁](semestres/ago-dic-2026/equipo-20-por-definir-h10) | — |
