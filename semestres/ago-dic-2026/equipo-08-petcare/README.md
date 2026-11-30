@@ -41,7 +41,7 @@ Teléfono ──HTTP local──> panel servido por la PC
 
 La DevKit y la ESP32-CAM son placas distintas. Consulta [arquitectura](hardware/arquitectura.png), [diagrama de conexiones](hardware/diagrama.png) y [tabla HAL](hardware/HAL.md).
 
-La tabla HAL documenta los GPIO usados, función, condición de validación y alimentación. La OLED, el flotador y el LED RGB no forman parte de la versión final.
+La tabla HAL documenta los GPIO usados, función, condición de validación y alimentación. La pantalla OLED SSD1306 está configurada en el firmware por I²C; no se incluyen flotador ni LED RGB en la versión final.
 
 ## Tópicos MQTT
 
@@ -63,13 +63,13 @@ El servidor de PC procesa cuadros de la ESP32-CAM con OpenCV DNN y MobileNet-SSD
 
 ## Materiales y costo
 
-Componentes integrados: ESP32 DevKit, ESP32-CAM OV2640, celda de carga/HX711, DHT22, PIR, servo MG995, relevador HW-383 K1, bomba DC de 3–5 V, diodo 1N4007, buzzer pasivo, fuente regulada de 5 V, protoboard, cableado, depósitos, manguera, tazones y carcasa. El prototipo final no incluye LED RGB, flotador ni OLED.
+Componentes integrados: ESP32 DevKit, ESP32-CAM OV2640, celda de carga/HX711, DHT22, PIR, servo MG995, relevador HW-383 K1, bomba DC de 3–5 V, diodo 1N4007, buzzer pasivo, pantalla OLED SSD1306, fuente regulada de 5 V, protoboard, cableado, depósitos, manguera, tazones y carcasa. El prototipo final no incluye LED RGB ni flotador.
 
 **Costo total aproximado del prototipo: $1,000–$1,400 MXN**, según la estimación retrospectiva del equipo; no se cuenta con desglose por comprobantes. El cálculo considera materiales y consumibles, entre ellos dos servos MG995 (uno se dañó). Cloud Firestore se configuró en el plan Spark; ese costo de servicio no equivale al costo de materiales.
 
 ## Reglas de Firebase y protección
 
-Las reglas versionadas no habilitan lectura ni escritura pública. Las [reglas de Firestore](firebase/firestore.rules) exigen autenticación y restringen el acceso a un UID propietario; `OWNER_UID` es un marcador que debe reemplazarse únicamente en la configuración privada antes de desplegar. Las [reglas de Realtime Database](firebase/reglas.json) niegan acceso global y solo muestran una ruta de ejemplo restringida. Los secretos, tokens y UID privados no se incluyen en este repositorio. Los archivos versionados documentan la política esperada, pero no demuestran por sí mismos cuál configuración está activa en la consola de Firebase.
+Las reglas activas de Cloud Firestore se revisaron en la consola el 30 de noviembre de 2026: requieren autenticación y restringen lectura/escritura a un UID propietario; no son públicas. El UID se mantiene fuera del repositorio. El archivo [firestore.rules](firebase/firestore.rules) conserva una plantilla segura con el marcador `OWNER_UID`, que debe sustituirse solo en el archivo privado antes de desplegar. Las reglas de Realtime Database niegan acceso global y muestran únicamente una ruta de ejemplo restringida. No se publican claves, tokens ni UID privados. La revisión de la consola confirma el estado observado en esa fecha; la política de Firestore puede consultarse también en el [archivo versionado](firebase/firestore.rules).
 
 ## Retos técnicos y soluciones
 

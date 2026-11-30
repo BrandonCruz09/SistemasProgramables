@@ -16,7 +16,7 @@ Esta tabla describe la versión de firmware `petcare-23nov-r9`. Los pines son la
 | MG995 | PWM 33 | Apertura, cierre y posición intermedia desde el panel | 50 Hz; pulsos limitados a 850 µs abierto y 1500 µs cerrado |
 | Módulo de relevador HW-383, canal K1 | IN1 23 | Control de la bomba, activo en nivel bajo | Pulso de agua limitado a 5000 ms; confirmar que el corte físico ocurra |
 | Buzzer pasivo de tres terminales | S 22; VCC/GND según módulo | Avisos al mover compuerta, ordenar agua y prueba manual | Confirmar sonido en montaje; una confirmación de software no verifica sonido físico |
-| OLED SSD1306, si se instala | SDA 26, SCL 25 | Mostrar peso local | La documentación no confirma una prueba física reciente del display |
+| OLED SSD1306 | SDA 26, SCL 25 | Mostrar el peso local por I²C, dirección 0x3C | Habilitada en `firmware/esp32_v2/config.py`; la lectura depende de que la pantalla esté conectada |
 | ESP32-CAM con OV2640 | Bus interno de cámara | Captura de JPEG; HTTP hacia la PC | Cámara separada; no se conecta por UART a la DevKit |
 
 ## Protocolo y datos
@@ -31,7 +31,7 @@ Prefijo MQTT: `petcare/equipo8`. Los mensajes de control se validan con acción 
 | `petcare/equipo8/cam/frame` | ESP32-CAM → servidor, solo si se selecciona transporte MQTT | JPEG binario; la configuración actual usa HTTP |
 | `petcare/equipo8/vision` | Procesamiento en PC → ESP32/servidor | Clasificación, confianza, tiempo y señal de presencia |
 
-El servidor de PC utiliza la API REST de Cloud Firestore bajo `petcare/equipo8`. Guarda estado reciente e histórico de lecturas y eventos. Las pruebas de noviembre incluyen escritura y lectura reales en Firestore. Un resultado con `simulated: true` corresponde a una prueba simulada, no a una medición física.
+El servidor de PC utiliza la API REST de Cloud Firestore bajo `petcare/equipo8`. Guarda estado reciente e histórico de lecturas y eventos. Las pruebas de noviembre incluyen escritura y lectura reales en Firestore. Un resultado con `simulated: true` corresponde a una prueba simulada, no a una medición física. Las reglas activas de Firestore se revisaron en consola el 30 de noviembre de 2026: exigen autenticación y restringen la ruta del proyecto al usuario propietario; no permiten acceso público. El UID no se incluye en este documento ni en Git.
 
 ## Límites de control
 
