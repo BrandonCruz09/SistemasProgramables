@@ -94,7 +94,7 @@ class IATests(unittest.TestCase):
         self.assertFalse(outputs[0].angles);self.assertFalse(outputs[1].active)
 
     def test_mqtt_link_real_deduplica_y_confirma(self):
-        path=Path(__file__).resolve().parents[1]/'firmware/esp32/mqtt_link.py'
+        path=Path(__file__).resolve().parents[1]/'docs/archivo_intermedio/firmware_esp32_obsoleto/mqtt_link.py'
         spec=importlib.util.spec_from_file_location('hardware_mqtt_test',path)
         module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
         link=module.MQTTLink(); link.client=Mock()

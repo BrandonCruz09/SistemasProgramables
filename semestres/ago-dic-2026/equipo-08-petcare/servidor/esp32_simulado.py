@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 import paho.mqtt.client as mqtt
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'firmware/esp32'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'docs/archivo_intermedio/firmware_esp32_obsoleto'))
 from controlador import PetCareController
 
 

@@ -27,7 +27,7 @@ class InicioWifiTests(unittest.TestCase):
                                        WIFI_CONNECT_TIMEOUT_MS=800, WEB_PORT=80)
         fake_time = types.SimpleNamespace(sleep_ms=sleep, ticks_ms=lambda: clock[0],
                                          ticks_diff=lambda a,b:a-b)
-        path = Path(__file__).resolve().parents[1]/'firmware/esp32/wifi_panel.py'
+        path = Path(__file__).resolve().parents[1]/'docs/archivo_intermedio/firmware_esp32_obsoleto/wifi_panel.py'
         spec = importlib.util.spec_from_file_location('wifi_inicio_test', path)
         module = importlib.util.module_from_spec(spec)
         with patch.dict(sys.modules, {'config':config, 'time':fake_time,

@@ -111,3 +111,5 @@ Panel en PC: `http://127.0.0.1:8766/`. En el teléfono, usar `http://IP_DE_LA_PC
 - [Guías, pruebas y reportes intermedios archivados](docs/archivo_intermedio/ARCHIVO_INTERMEDIO.md)
 
 Equipo 08 · Sistemas Programables · ISC · TecNM León
+
+> El código anterior de firmware/esp32/ se conserva solo como archivo histórico en docs/archivo_intermedio/firmware_esp32_obsoleto/; el firmware vigente está en firmware/esp32_v2/.
